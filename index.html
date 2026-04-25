@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolución del Internet</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --line: #1a3aff;
+    --accent: #00f5d4;
+    --accent2: #ff3a5c;
+    --text: #e8eaf6;
+    --muted: #556;
+    --card: #0b1020;
+    --glow: rgba(0,245,212,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 10%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 50%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 90%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 15%, rgba(255,255,255,0.5) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 100px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    margin-top: 20px;
+    color: #8899cc;
+    font-size: 14px;
+    font-weight: 300;
+    max-width: 400px;
+    margin-inline: auto;
+    line-height: 1.7;
+  }
+
+  /* Timeline container */
+  .timeline {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 20px 80px;
+    z-index: 1;
+  }
+
+  /* Vertical line */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--line) 5%, var(--line) 95%, transparent);
+    transform: translateX(-50%);
+    box-shadow: 0 0 12px var(--line);
+  }
+
+  /* Each event */
+  .event {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 52px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .event.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .event:nth-child(odd) {
+    flex-direction: row;
+    padding-right: calc(50% + 40px);
+  }
+
+  .event:nth-child(even) {
+    flex-direction: row-reverse;
+    padding-left: calc(50% + 40px);
+  }
+
+  /* Center dot */
+  .event::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(0,245,212,0.2), 0 0 16px var(--accent);
+    z-index: 2;
+  }
+
+  .event.key::after {
+    background: var(--accent2);
+    box-shadow: 0 0 0 6px rgba(255,58,92,0.2), 0 0 20px var(--accent2);
+    width: 18px;
+    height: 18px;
+    top: 20px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(26, 58, 255, 0.2);
+    border-radius: 12px;
+    padding: 20px 22px;
+    width: 100%;
+    position: relative;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 24px var(--glow), inset 0 0 40px rgba(0,245,212,0.03);
+  }
+
+  .event.key .card:hover {
+    border-color: var(--accent2);
+    box-shadow: 0 0 24px rgba(255,58,92,0.15);
+  }
+
+  .card .year {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .event.key .card .year {
+    color: var(--accent2);
+  }
+
+  .card .title {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .card .desc {
+    font-size: 13px;
+    color: #8899bb;
+    line-height: 1.65;
+  }
+
+  .card .tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(0,245,212,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,245,212,0.2);
+  }
+
+  .event.key .card .tag {
+    background: rgba(255,58,92,0.1);
+    color: var(--accent2);
+    border-color: rgba(255,58,92,0.25);
+  }
+
+  .icon {
+    font-size: 24px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Connector line from card to center */
+  .event:nth-child(odd) .card::after {
+    content: '';
+    position: absolute;
+    right: -33px;
+    top: 28px;
+    width: 32px;
+    height: 1px;
+    background: rgba(26,58,255,0.4);
+  }
+
+  .event:nth-child(even) .card::after {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 28px;
+    width: 32px;
+    height: 1px;
+    background: rgba(26,58,255,0.4);
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    z-index: 1;
+    position: relative;
+  }
+
+  /* Mobile */
+  @media (max-width: 620px) {
+    .timeline::before { left: 20px; }
+    .event, .event:nth-child(even) {
+      flex-direction: column;
+      padding-left: 52px;
+      padding-right: 0;
+    }
+    .event::after { left: 20px; }
+    .card::after, .event:nth-child(even) .card::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="label">Historia de la Tecnología</span>
+  <h1>EVOLUCIÓN<br>DEL INTERNET</h1>
+  <p>Un recorrido por los hitos y los inventos que transformaron la comunicación humana para siempre.</p>
+</header>
+
+<div class="timeline">
+
+  <div class="event key">
+    <div class="card">
+      <span class="icon">🔗</span>
+      <div class="year">1969</div>
+      <div class="title">ARPANET — La Primera Red</div>
+      <div class="desc">El Departamento de Defensa de EE.UU. conecta cuatro universidades con ARPANET. El primer mensaje enviado fue "lo" (el sistema colapsó antes de terminar "login"). El concepto de red descentralizada nació aquí.</div>
+      <span class="tag">⭐ INVENTO CLAVE</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">📨</span>
+      <div class="year">1971</div>
+      <div class="title">El Correo Electrónico</div>
+      <div class="desc">Ray Tomlinson envía el primer email de la historia y elige el símbolo @ para separar usuario de host. Un símbolo que hoy define la identidad digital de miles de millones de personas.</div>
+      <span class="tag">COMUNICACIÓN</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">📡</span>
+      <div class="year">1974</div>
+      <div class="title">TCP/IP — El Lenguaje Común</div>
+      <div class="desc">Vint Cerf y Bob Kahn publican el protocolo TCP/IP. Este "idioma universal" permitió que computadoras distintas pudieran comunicarse entre sí. Es el verdadero fundamento técnico del Internet moderno.</div>
+      <span class="tag">PROTOCOLO</span>
+    </div>
+  </div>
+
+  <div class="event key">
+    <div class="card">
+      <span class="icon">🌐</span>
+      <div class="year">1983</div>
+      <div class="title">Nace el DNS</div>
+      <div class="desc">El Sistema de Nombres de Dominio (DNS) reemplaza las tablas de IPs numéricas. Gracias a esto fue posible escribir "google.com" en lugar de una cadena de números. Internet se volvió humanamente navegable.</div>
+      <span class="tag">⭐ INVENTO CLAVE</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">💾</span>
+      <div class="year">1989</div>
+      <div class="title">Tim Berners-Lee — La Web</div>
+      <div class="desc">En el CERN, Berners-Lee propone un sistema de hipertexto para compartir información. Inventó HTML, HTTP y la URL en un solo proyecto. Transformó Internet de una red académica en un espacio público global.</div>
+      <span class="tag">WORLD WIDE WEB</span>
+    </div>
+  </div>
+
+  <div class="event key">
+    <div class="card">
+      <span class="icon">🖥️</span>
+      <div class="year">1993</div>
+      <div class="title">Mosaic — El Primer Navegador Gráfico</div>
+      <div class="desc">Marc Andreessen lanza Mosaic, el primer navegador que mostraba imágenes junto al texto. La web dejó de ser texto puro y se volvió visual. En un año el tráfico web creció un 341,634%.</div>
+      <span class="tag">⭐ INVENTO CLAVE</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">📞</span>
+      <div class="year">1995</div>
+      <div class="title">La Era del Dial-Up Comercial</div>
+      <div class="desc">AOL, CompuServe y Prodigy llevan el acceso a Internet a los hogares. Con módems de 28.8 kbps y ese inconfundible sonido de conexión, millones de familias se conectaron por primera vez.</div>
+      <span class="tag">ACCESO MASIVO</span>
+    </div>
+  </div>
+
+  <div class="event key">
+    <div class="card">
+      <span class="icon">🔍</span>
+      <div class="year">1998</div>
+      <div class="title">Google — El Motor de Búsqueda</div>
+      <div class="desc">Larry Page y Sergey Brin fundan Google con el algoritmo PageRank. Organizar la información del mundo cambió radicalmente cómo las personas encontraban conocimiento en Internet.</div>
+      <span class="tag">⭐ INVENTO CLAVE</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">📶</span>
+      <div class="year">2000</div>
+      <div class="title">La Banda Ancha y el Wi-Fi</div>
+      <div class="desc">El estándar Wi-Fi 802.11b y la masificación del ADSL rompen la barrera del dial-up. La conexión inalámbrica y rápida fue el salto que hizo posible el streaming, las videollamadas y la web rica en contenido.</div>
+      <span class="tag">INFRAESTRUCTURA</span>
+    </div>
+  </div>
+
+  <div class="event key">
+    <div class="card">
+      <span class="icon">📱</span>
+      <div class="year">2007</div>
+      <div class="title">iPhone — Internet en el Bolsillo</div>
+      <div class="desc">Steve Jobs presenta el primer iPhone con un navegador web completo. El smartphone transformó Internet de un destino fijo a una presencia constante, redefiniendo cómo consumimos información, comunicación y entretenimiento.</div>
+      <span class="tag">⭐ INVENTO CLAVE</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">☁️</span>
+      <div class="year">2006–2010</div>
+      <div class="title">La Nube — Internet como Infraestructura</div>
+      <div class="desc">Amazon Web Services (AWS) lanza EC2 y S3. La computación en la nube eliminó la necesidad de servidores físicos propios y permitió que startups globales nacieran con infraestructura mundial desde el día uno.</div>
+      <span class="tag">CLOUD COMPUTING</span>
+    </div>
+  </div>
+
+  <div class="event">
+    <div class="card">
+      <span class="icon">🎬</span>
+      <div class="year">2005–2012</div>
+      <div class="title">YouTube, Netflix y el Streaming</div>
+      <div class="desc">YouTube democratiza la publicación de video. Netflix transita del DVD al streaming. El video se vuelve el formato dominante de Internet, consumiendo hoy más del 80% del ancho de banda global.</div>
+      <span class="tag">STREAMING</span>
+    </div>
+  </div>
+
+  <div class="event key">
+    <div class="card">
+      <span class="icon">🤖</span>
+      <div class="year">2020s</div>
+      <div class="title">La IA y el Internet Inteligente</div>
+      <div class="desc">ChatGPT, modelos de lenguaje y la IA generativa se integran a la web. El Internet evoluciona de ser un repositorio de información a una red que razona, crea y dialoga. El siguiente capítulo apenas comienza.</div>
+      <span class="tag">⭐ ERA ACTUAL</span>
+    </div>
+  </div>
+
+</div>
+
+<footer>LÍNEA DEL TIEMPO &nbsp;·&nbsp; EVOLUCIÓN DEL INTERNET &nbsp;·&nbsp; 1969 → HOY</footer>
+
+<script>
+  const events = document.querySelectorAll('.event');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  events.forEach(e => observer.observe(e));
+</script>
+</body>
+</html>
